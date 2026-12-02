@@ -92,6 +92,8 @@
   .archive a { display:block; font-size:13px; padding:6px 0; border-top:1px solid var(--border); color:var(--ink); text-decoration:none; }
   .archive a:hover { color:var(--accent); }
   .archive .ad { font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:var(--muted); margin-right:10px; }
+  .plain { margin:8px 0 0; padding:8px 11px; background:var(--accent-wash); border-left:3px solid var(--accent); border-radius:4px; font-size:13px; line-height:1.5; color:var(--ink); font-weight:400; text-align:left; } .plain strong { color:var(--accent); font-weight:700; }
+  .entry > .plain, .pipe > .plain, .vcard > .plain { margin:0 14px 12px; } li > .plain { display:block; margin:6px 0 8px; }
 </style>
 </head>
 <body>
@@ -99,7 +101,7 @@
   <header class="masthead">
     <div class="masthead-title-row"><h1>Longevity News</h1><a class="overview-link" href="overview.html">About this site</a></div>
     <p class="mast-sub">Human longevity research, media and interventions — aggregated, summarized and graded on evidence. Refreshed daily.</p>
-    <div class="mast-meta">Pulse · Last Update: Oct 19, 2026</div>
+    <div class="mast-meta">Pulse · Last Update: Dec 2, 2026</div>
     <nav class="site-nav">
       <a href="baseline.html">State of the Science</a>
       <a href="index.html">Research Watch</a>
@@ -152,7 +154,7 @@ function renderPulse(p) {
   if (d.talked_about && d.talked_about.length) {
     html += `<section class="psec"><h2><span class="icon">📡</span> What the field talked about</h2>`;
     d.talked_about.forEach(i => {
-      html += `<div class="pitem"><div class="pi-head"><span class="pi-topic">${esc(i.topic)}</span>${grade(i.site_grade)}</div><div class="pi-text">${esc(i.summary)}</div><div class="pi-meta">${handles(i.handles)}</div></div>`;
+      html += `<div class="pitem"><div class="pi-head"><span class="pi-topic">${esc(i.topic)}</span>${grade(i.site_grade)}</div><div class="pi-text">${esc(i.summary)}</div>${i.plain?`<div class="plain"><strong>In plain English —</strong> ${esc(i.plain)}</div>`:""}<div class="pi-meta">${handles(i.handles)}</div></div>`;
     });
     html += `</section>`;
   }
@@ -171,7 +173,7 @@ function renderPulse(p) {
   if (d.hype_watch && d.hype_watch.length) {
     html += `<section class="psec"><h2><span class="icon">⚠️</span> Hype watch</h2>`;
     d.hype_watch.forEach(i => {
-      html += `<div class="pitem"><div class="pi-head"><span class="pi-topic">${esc(i.claim)}</span>${grade(i.site_grade)}<span class="badge badge-hype">${esc(i.source)}</span></div><div class="pi-text">${esc(i.reality)}</div></div>`;
+      html += `<div class="pitem"><div class="pi-head"><span class="pi-topic">${esc(i.claim)}</span>${grade(i.site_grade)}<span class="badge badge-hype">${esc(i.source)}</span></div><div class="pi-text">${esc(i.reality)}</div>${i.plain?`<div class="plain"><strong>In plain English —</strong> ${esc(i.plain)}</div>`:""}</div>`;
     });
     html += `</section>`;
   }
@@ -203,7 +205,7 @@ function renderReview(r, containerId) {
   let html = `<div class="review-card">
     <div class="rc-title">${esc(d.title || r.period_label)}</div>
     <div class="rc-meta">Version ${r.version} · updated ${new Date(r.last_updated).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})} · ${esc(r.period_label)}</div>
-    <div class="rc-summary">${esc(d.summary)}</div>`;
+    <div class="rc-summary">${esc(d.summary)}</div>${d.plain_summary?`<div class="plain"><strong>In plain English —</strong> ${esc(d.plain_summary)}</div>`:""}`;
 
   if (d.the_one_thing) html += `<div class="rc-highlight">${esc(d.the_one_thing)}</div>`;
   if (d.what_changed_for_a_reader) html += `<div class="rc-highlight">${esc(d.what_changed_for_a_reader)}</div>`;

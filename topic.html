@@ -113,6 +113,8 @@
   .version { font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:var(--muted); margin:18px 2px 0; }
   .changelog { font-size:12.5px; color:var(--ink-secondary); margin:6px 2px 0; }
   @media (max-width:640px) { .dd { grid-template-columns:1fr; } }
+  .plain { margin:8px 0 0; padding:8px 11px; background:var(--accent-wash); border-left:3px solid var(--accent); border-radius:4px; font-size:13px; line-height:1.5; color:var(--ink); font-weight:400; text-align:left; } .plain strong { color:var(--accent); font-weight:700; }
+  .entry > .plain, .pipe > .plain, .vcard > .plain { margin:0 14px 12px; } li > .plain { display:block; margin:6px 0 8px; }
 </style>
 </head>
 <body>
@@ -123,7 +125,7 @@
       <a class="overview-link" href="overview.html">About this site</a>
     </div>
     <p class="mast-sub">Human longevity research, media and interventions — aggregated, summarized and graded on evidence. Refreshed daily.</p>
-    <div class="mast-meta" id="mast-meta">Topic page · Last Update: Oct 19, 2026</div>
+    <div class="mast-meta" id="mast-meta">Topic page · Last Update: Dec 2, 2026</div>
     <nav class="site-nav">
       <a href="baseline.html">State of the Science</a>
       <a href="index.html">Research Watch</a>
@@ -179,7 +181,7 @@ function renderDoc(row) {
   document.getElementById("topic-nav").innerHTML = (d.sections || []).map(s => `<a href="#${esc(s.id)}">${esc(s.heading)}</a>`).join("") + `<a href="#live-research">Research</a><a href="#live-trials">Trials</a>`;
   document.getElementById("sections").innerHTML = (d.sections || []).map(s => {
     let body = "";
-    if (s.items) body = s.items.map(i => `<div class="titem"><span class="lbl">${esc(i.label)}</span>${grade(i.grade)}<div class="txt">${esc(i.text)}</div>${refsHtml(i.refs)}</div>`).join("");
+    if (s.items) body = s.items.map(i => `<div class="titem"><span class="lbl">${esc(i.label)}</span>${grade(i.grade)}<div class="txt">${esc(i.text)}</div>${i.plain?`<div class="plain"><strong>In plain English —</strong> ${esc(i.plain)}</div>`:""}${refsHtml(i.refs)}</div>`).join("");
     if (s.dos) body = `<div class="dd"><div class="do"><h3 class="do">Do</h3><ul>${s.dos.map(x => `<li>${esc(x.text)}<span class="from">Because: ${esc(x.derived_from)}</span></li>`).join("")}</ul></div><div class="dont"><h3 class="dont">Don't</h3><ul>${s.donts.map(x => `<li>${esc(x.text)}<span class="from">Because: ${esc(x.derived_from)}</span></li>`).join("")}</ul></div></div>`;
     return `<section class="tsec" id="${esc(s.id)}"><h2>${esc(s.heading)}</h2><p class="intro">${esc(s.intro || "")}</p>${body}</section>`;
   }).join("");
@@ -197,7 +199,7 @@ async function renderLive() {
   const R = document.getElementById("research-list");
   R.innerHTML = (a.data||[]).length ? a.data.map(r => `<div class="row"><div class="t"><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.article_title)}</a></div><div class="m"><span class="badge">Tier ${esc(r.evidence_tier)}</span><span class="badge">Relevance ${esc(r.relevance_score)}/10</span>${r.lifespan_scope ? `<span class="badge">${esc({healthspan:"Live Better",lifespan:"Live Longer",both:"Better + Longer"}[r.lifespan_scope]||r.lifespan_scope)}</span>` : ""}<span>${esc(r.source_site)} · ${esc(r.source_publish_date)}</span></div>${r.practical_takeaway ? `<div class="s">${esc(r.practical_takeaway)}</div>` : ""}</div>`).join("") : `<div class="empty">Nothing filed yet — the daily task tags new GLP-1 research automatically.</div>`;
   const T = document.getElementById("trial-list");
-  T.innerHTML = (t.data||[]).length ? t.data.map(r => `<div class="row"><div class="t"><a href="https://clinicaltrials.gov/study/${esc(r.nct_id)}" target="_blank" rel="noopener">${esc(r.label)}</a></div><div class="m"><span class="badge">${esc(r.nct_id)}</span><span class="badge">${esc(r.last_status || "not yet checked")}</span>${r.results_first_posted ? `<span class="badge">Results posted ${esc(r.results_first_posted)}</span>` : ""}${r.primary_completion_date ? `<span>Primary completion ${esc(r.primary_completion_date)}</span>` : ""}</div>${r.why ? `<div class="s">${esc(r.why.replace(/\s*\[NCT ID from memory[^\]]*\]/,""))}</div>` : ""}</div>`).join("") : `<div class="empty">No trials on the watchlist for this topic.</div>`;
+  T.innerHTML = (t.data||[]).length ? t.data.map(r => `<div class="row"><div class="t"><a href="https://clinicaltrials.gov/study/${esc(r.nct_id)}" target="_blank" rel="noopener">${esc(r.label)}</a></div><div class="m"><span class="badge">${esc(r.nct_id)}</span><span class="badge">${esc(r.last_status || "not yet checked")}</span>${r.results_first_posted ? `<span class="badge">Results posted ${esc(r.results_first_posted)}</span>` : ""}${r.primary_completion_date ? `<span>Primary completion ${esc(r.primary_completion_date)}</span>` : ""}</div>${r.why ? `<div class="s">${esc(r.why.replace(/\s*\[NCT ID from memory[^\]]*\]/,""))}</div>` : ""}${r.plain_english?`<div class="plain"><strong>In plain English —</strong> ${esc(r.plain_english)}</div>`:""}</div>`).join("") : `<div class="empty">No trials on the watchlist for this topic.</div>`;
   const I = document.getElementById("interv-list");
   I.innerHTML = (i.data||[]).length ? i.data.map(r => `<div class="row"><div class="t"><a href="interventions.html">${esc(r.name)}</a></div><div class="m"><span class="badge">${esc(r.verdict || "Unassessed")}</span>${r.lifespan_scope ? `<span class="badge">${esc({healthspan:"Live Better",lifespan:"Live Longer",both:"Better + Longer"}[r.lifespan_scope]||r.lifespan_scope)}</span>` : ""}${r.mortality_evidence ? `<span class="badge">Mortality evidence: ${esc(r.mortality_evidence.replace("_"," "))}</span>` : ""}</div>${r.one_line_verdict ? `<div class="s">${esc(r.one_line_verdict)}</div>` : ""}</div>`).join("") : `<div class="empty">No interventions tagged.</div>`;
   const M = document.getElementById("media-list");
@@ -226,7 +228,7 @@ async function load() {
       const ci = STAGES.indexOf(p.current_stage);
       const dots = STAGES.map((s,i) => `<div class="mp-dot ${i<ci?"done":i===ci?"active":""}"></div>`).join("");
       const nx = p.next_expected;
-      return `<div class="mini-pipe"><div style="display:flex;justify-content:space-between;align-items:baseline;"><span class="mp-name"><a href="pipelines.html#${esc(p.slug)}">${esc(p.intervention)}</a></span><span class="mp-stage">${esc(SL[p.current_stage]||p.current_stage)}</span></div><div class="mini-progress">${dots}</div><div class="mp-line">${esc(p.one_line)}</div>${nx ? `<div class="mp-next">Next: ${esc(nx.label)} · ${esc(nx.expected_date||"Unknown")}</div>` : ""}</div>`;
+      return `<div class="mini-pipe"><div style="display:flex;justify-content:space-between;align-items:baseline;"><span class="mp-name"><a href="pipelines.html#${esc(p.slug)}">${esc(p.intervention)}</a></span><span class="mp-stage">${esc(SL[p.current_stage]||p.current_stage)}</span></div><div class="mini-progress">${dots}</div><div class="mp-line">${esc(p.one_line)}</div>${p.plain_english?`<div class="plain"><strong>In plain English —</strong> ${esc(p.plain_english)}</div>`:""}${nx ? `<div class="mp-next">Next: ${esc(nx.label)} · ${esc(nx.expected_date||"Unknown")}</div>` : ""}</div>`;
     }).join("");
   });
   sb.from("longevity_topic_pages").select("slug,title,version").order("slug").then(({data}) => { const seen = {}; (data||[]).forEach(r => { if (!seen[r.slug] || r.version > seen[r.slug].version) seen[r.slug] = r; }); document.getElementById("topic-switch").innerHTML = "Topics: " + Object.values(seen).map(r => `<a href="topic.html?slug=${esc(r.slug)}" class="${r.slug === TOPIC ? "is-current" : ""}">${esc(r.title)}</a>`).join(""); });

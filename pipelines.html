@@ -101,6 +101,8 @@
   .filter-row .cat-btn.is-active { background:var(--surface); color:var(--ink); border-color:var(--border); box-shadow:var(--shadow-1); }
   .pcount { font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted); margin-left:auto; align-self:center; }
   @media (max-width:640px) { .pstep .slabel { font-size:7.5px; max-width:42px; } .milestone { grid-template-columns:60px 1fr; } }
+  .plain { margin:8px 0 0; padding:8px 11px; background:var(--accent-wash); border-left:3px solid var(--accent); border-radius:4px; font-size:13px; line-height:1.5; color:var(--ink); font-weight:400; text-align:left; } .plain strong { color:var(--accent); font-weight:700; }
+  .entry > .plain, .pipe > .plain, .vcard > .plain { margin:0 14px 12px; } li > .plain { display:block; margin:6px 0 8px; }
 </style>
 </head>
 <body>
@@ -180,6 +182,7 @@ function renderList() {
         <span class="pstage">${esc(STAGE_LABEL[p.current_stage])}</span>
         <span class="chev">›</span>
       </div>
+      ${p.plain_english?`<div class="plain"><strong>In plain English —</strong> ${esc(p.plain_english)}</div>`:""}
       <div class="pipe-body">
         <div class="poneline">${esc(p.one_line)}</div>
         ${progressBar(p.current_stage)}

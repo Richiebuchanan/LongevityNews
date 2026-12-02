@@ -127,6 +127,8 @@
   .sources .unverified { color: #b45309; font-style: italic; }
 
 
+  .plain { margin:8px 0 0; padding:8px 11px; background:var(--accent-wash); border-left:3px solid var(--accent); border-radius:4px; font-size:13px; line-height:1.5; color:var(--ink); font-weight:400; text-align:left; } .plain strong { color:var(--accent); font-weight:700; }
+  .entry > .plain, .pipe > .plain, .vcard > .plain { margin:0 14px 12px; } li > .plain { display:block; margin:6px 0 8px; }
 </style>
 </head>
 <body>
@@ -137,7 +139,7 @@
       <a class="overview-link" href="overview.html">About this site</a>
     </div>
     <p class="mast-sub">Human longevity research, media and interventions — aggregated, summarized and graded on evidence. Refreshed daily.</p>
-    <div class="mast-meta" id="mast-meta">Last Update: Oct 19, 2026</div>
+    <div class="mast-meta" id="mast-meta">Last Update: Dec 2, 2026</div>
     <nav class="site-nav">
       <a href="baseline.html">State of the Science</a>
       <a href="index.html">Research Watch</a>
@@ -237,8 +239,8 @@ async function renderSources() {
     return `<li id="src-${n}">${body}</li>`;
   }).join("");
 }
-function renderCitedList(items, idx) { if (!Array.isArray(items)) return ""; return items.map(it => typeof it === "string" ? `<li>${esc(it)}</li>` : `<li>${it.label ? `<span class="analysis-item-label">${esc(it.label)}:</span> ` : ""}${esc(it.text)}${cite(normalizeRefs(it))}</li>`).join(""); }
-function renderCitedParagraph(items, idx) { if (!items) return ""; if (typeof items === "string") return esc(items); return items.map(it => typeof it === "string" ? esc(it) : `${esc(it.text)}${cite(normalizeRefs(it))}`).join(" "); }
+function renderCitedList(items, idx) { if (!Array.isArray(items)) return ""; return items.map(it => typeof it === "string" ? `<li>${esc(it)}</li>` : `<li>${it.label ? `<span class="analysis-item-label">${esc(it.label)}:</span> ` : ""}${esc(it.text)}${cite(normalizeRefs(it))}${it.plain?`<span class="plain"><strong>In plain English —</strong> ${esc(it.plain)}</span>`:""}</li>`).join(""); }
+function renderCitedParagraph(items, idx) { if (!items) return ""; if (typeof items === "string") return esc(items); return items.map(it => typeof it === "string" ? esc(it) : `${esc(it.text)}${cite(normalizeRefs(it))}${it.plain?`<span class="plain" style="display:block;margin:6px 0 10px"><strong>In plain English —</strong> ${esc(it.plain)}</span>`:""}`).join(" "); }
 let analysisHistory = [], analysisIndex = 0;
 function renderAnalysis(row) {
   const card = document.getElementById("analysis-card"); if (!card) return;
@@ -284,6 +286,7 @@ function renderLedger(){
         </div></div>
         <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
       </button>
+      ${r.plain_english?`<p class="plain"><strong>In plain English —</strong> ${esc(r.plain_english)}</p>`:""}
       <div class="entry-body"><div class="entry-body-inner"><div class="entry-body-content">
         ${r.summary?`<p class="entry-summary">${esc(r.summary)}</p>`:`<p class="entry-summary" style="color:var(--muted)">No transcript yet — summary will appear once one is fetched.</p>`}
         <ul class="entry-bullets">${bullets(r.bullet_points).map(b=>`<li>${esc(b)}</li>`).join("")}</ul>
@@ -295,7 +298,7 @@ function renderLedger(){
 }
 function applyFilters(){ let n=0; document.querySelectorAll(".entry").forEach(e=>{ const iv=e.dataset.interv.split("||").filter(Boolean); const m=(state.show==="all"||e.dataset.show===state.show)&&(state.status==="all"||e.dataset.status===state.status)&&(state.interv==="all"||iv.includes(state.interv))&&(+e.dataset.score>=state.minScore||(state.minScore===1))&&(!state.search||e.dataset.search.includes(state.search)); e.hidden=!m; if(m)n++; }); document.getElementById("result-line").innerHTML=`Showing <strong>${n}</strong> of ${DATA.length} episodes`; document.getElementById("empty-state").hidden=n!==0; }
 function renderAll(){ renderSelects(); renderLedger(); applyFilters(); }
-async function fetchData(){ const [{data,error},lastRun]=await Promise.all([supabaseClient.from("longevity_media").select("id, show_name, media_type, episode_number, title, publish_date, link, youtube_url, apple_podcasts_url, spotify_url, transcript_status, summary, bullet_points, practical_takeaway, evidence_quality_note, relevance_score, guests, related_interventions, date_found, inserted_at").order("publish_date",{ascending:false}),fetchLastRun()]); if(error){renderConnState("error",`Couldn't reach Supabase (${error.message}).`);return;} DATA=data||[]; setLastUpdate(DATA.map(r=>r.inserted_at).concat([lastRun])); renderConnState("ok"); renderAll();
+async function fetchData(){ const [{data,error},lastRun]=await Promise.all([supabaseClient.from("longevity_media").select("id, show_name, media_type, episode_number, title, publish_date, link, youtube_url, apple_podcasts_url, spotify_url, transcript_status, summary, bullet_points, practical_takeaway, plain_english, evidence_quality_note, relevance_score, guests, related_interventions, date_found, inserted_at").order("publish_date",{ascending:false}),fetchLastRun()]); if(error){renderConnState("error",`Couldn't reach Supabase (${error.message}).`);return;} DATA=data||[]; setLastUpdate(DATA.map(r=>r.inserted_at).concat([lastRun])); renderConnState("ok"); renderAll();
   if(location.hash.startsWith("#episode-")){const e=document.getElementById(location.hash.slice(1)); if(e){e.classList.add("is-open");e.scrollIntoView({behavior:"smooth"});}} }
 function boot(){ renderConnState("loading","Connecting to Supabase…"); if(!initClient())return; wire(); fetchData(); setInterval(fetchData,POLL_MS); }
 boot();

@@ -92,6 +92,8 @@
   .vcount { font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted); margin-left:auto; align-self:center; }
   .empty { text-align:center; color:var(--muted); padding:30px; }
   @media (max-width:640px) { .vrow { grid-template-columns:1fr; } .vrow .vk { margin-bottom:0; } }
+  .plain { margin:8px 0 0; padding:8px 11px; background:var(--accent-wash); border-left:3px solid var(--accent); border-radius:4px; font-size:13px; line-height:1.5; color:var(--ink); font-weight:400; text-align:left; } .plain strong { color:var(--accent); font-weight:700; }
+  .entry > .plain, .pipe > .plain, .vcard > .plain { margin:0 14px 12px; } li > .plain { display:block; margin:6px 0 8px; }
 </style>
 </head>
 <body>
@@ -185,6 +187,7 @@ function renderList() {
         <span class="vgrade ${gc}">${esc(GRADE_LABEL[v.signal_quality]||v.signal_quality)}</span>
         <span class="chev">›</span>
       </div>
+      ${v.plain_english?`<div class="plain"><strong>In plain English —</strong> ${esc(v.plain_english)}</div>`:""}
       <div class="vcard-body">
         <div class="vrow"><span class="vk">Covers</span><span class="vv">${esc(v.covers)}</span></div>
         <div class="vrow"><span class="vk">Funding</span><span class="vv">${esc(v.funding_model)}</span></div>

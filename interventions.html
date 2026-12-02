@@ -150,6 +150,8 @@
   .one-line { font-size:14px; color:var(--ink); margin:0 0 12px; font-weight:500; max-width:70ch; }
   @media (max-width:768px) { .matrix { grid-template-columns:1fr 1fr; } .axes, .facts { grid-template-columns:1fr; } .scope-toggle .cat-btn { white-space:normal; } }
 
+  .plain { margin:8px 0 0; padding:8px 11px; background:var(--accent-wash); border-left:3px solid var(--accent); border-radius:4px; font-size:13px; line-height:1.5; color:var(--ink); font-weight:400; text-align:left; } .plain strong { color:var(--accent); font-weight:700; }
+  .entry > .plain, .pipe > .plain, .vcard > .plain { margin:0 14px 12px; } li > .plain { display:block; margin:6px 0 8px; }
 </style>
 </head>
 <body>
@@ -160,7 +162,7 @@
       <a class="overview-link" href="overview.html">About this site</a>
     </div>
     <p class="mast-sub">Human longevity research, media and interventions — aggregated, summarized and graded on evidence. Refreshed daily.</p>
-    <div class="mast-meta" id="mast-meta">Last Update: Oct 19, 2026</div>
+    <div class="mast-meta" id="mast-meta">Last Update: Dec 2, 2026</div>
     <nav class="site-nav">
       <a href="baseline.html">State of the Science</a>
       <a href="index.html">Research Watch</a>
@@ -270,8 +272,8 @@ async function renderSources() {
     return `<li id="src-${n}">${body}</li>`;
   }).join("");
 }
-function renderCitedList(items, idx) { if (!Array.isArray(items)) return ""; return items.map(it => typeof it === "string" ? `<li>${esc(it)}</li>` : `<li>${it.label ? `<span class="analysis-item-label">${esc(it.label)}:</span> ` : ""}${esc(it.text)}${cite(normalizeRefs(it))}</li>`).join(""); }
-function renderCitedParagraph(items, idx) { if (!items) return ""; if (typeof items === "string") return esc(items); return items.map(it => typeof it === "string" ? esc(it) : `${esc(it.text)}${cite(normalizeRefs(it))}`).join(" "); }
+function renderCitedList(items, idx) { if (!Array.isArray(items)) return ""; return items.map(it => typeof it === "string" ? `<li>${esc(it)}</li>` : `<li>${it.label ? `<span class="analysis-item-label">${esc(it.label)}:</span> ` : ""}${esc(it.text)}${cite(normalizeRefs(it))}${it.plain?`<span class="plain"><strong>In plain English —</strong> ${esc(it.plain)}</span>`:""}</li>`).join(""); }
+function renderCitedParagraph(items, idx) { if (!items) return ""; if (typeof items === "string") return esc(items); return items.map(it => typeof it === "string" ? esc(it) : `${esc(it.text)}${cite(normalizeRefs(it))}${it.plain?`<span class="plain" style="display:block;margin:6px 0 10px"><strong>In plain English —</strong> ${esc(it.plain)}</span>`:""}`).join(" "); }
 let analysisHistory = [], analysisIndex = 0;
 function renderAnalysis(row) {
   const card = document.getElementById("analysis-card"); if (!card) return;
@@ -337,7 +339,8 @@ function renderLedger(){
       </div></div>
       <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
     </button>
-    <div class="entry-body"><div class="entry-body-inner"><div class="entry-body-content">
+    ${r.plain_english?`<p class="plain"><strong>In plain English —</strong> ${esc(r.plain_english)}</p>`:""}
+      <div class="entry-body"><div class="entry-body-inner"><div class="entry-body-content">
       ${r.one_line_verdict?`<p class="one-line">${esc(r.one_line_verdict)}</p>`:""}
       <div class="axes">
         <div class="axis"><span class="k">Does it work?</span><span class="v">${esc(r.efficacy_tier)}</span>${r.efficacy_summary?`<p>${esc(r.efficacy_summary)}</p>`:""}</div>
